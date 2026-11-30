@@ -74,7 +74,8 @@ cms_header('Route', $user, 'route');
       <input id="time_new" name="time_new" inputmode="decimal">
       <?php if ($videoFile): ?><button type="button" class="btn" data-use-time="time_new">Huidige videotijd gebruiken</button><?php endif; ?>
     </div>
-    <div id="pick-map" class="pick-map" data-route="<?= h(json_encode($route)) ?>" aria-describedby="hint-map"></div>
+    <div id="pick-map" class="pick-map pick-map--route" data-mode="route" data-route="<?= h(json_encode($route)) ?>" data-stops="<?= h(json_encode(db()->query('SELECT title_nl AS title, lat, lng FROM points ORDER BY time_start, sort_order')->fetchAll())) ?>" aria-describedby="hint-map"></div>
+    <p class="hint">Bestaande ijkpunten (witte stippen) kun je ook verslepen; de tabel hieronder past zich aan. Vergeet daarna niet op ‘Route opslaan’ te drukken.</p>
     <div class="cols">
       <div><label for="lat">Breedtegraad</label><input id="lat" name="lat" inputmode="decimal"></div>
       <div><label for="lng">Lengtegraad</label><input id="lng" name="lng" inputmode="decimal"></div>

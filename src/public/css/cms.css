@@ -98,3 +98,38 @@ input[type="file"] { border-style: dashed; }
   .cms-main { padding: 1rem; }
   .cms-user { display: none; }
 }
+
+.pick-map { height: 520px; background: #2e2a26; }
+.pick-map--route { height: 600px; }
+.cms-dot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--hua-green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.cms-dot--current { background: var(--hua-red); cursor: grab; transform: scale(1.15); }
+.cms-dot--ijkpunt { width: 18px; height: 18px; margin: 8px; background: #fff; border: 3px solid var(--hua-green); cursor: grab; }
+.stop-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--hua-green);
+  color: #fff;
+  font-weight: 700;
+}
+.thumb-cell { width: 96px; }
+.thumb { display: block; width: 88px; height: 60px; object-fit: cover; }
+.table tr.is-changed td { background: #fff7e0; }
+.media-list__title { display: block; margin: 0.3em 0 0.1em; }
+.media-list .badge { margin-bottom: 0.2em; }
+.media-list .actions { margin-top: 0.4em; }
+.media-list .actions .btn { min-height: 40px; }

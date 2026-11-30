@@ -8,7 +8,7 @@ $fields = [
     'intro_en'       => ['Introductietekst (Engels)', 'textarea', 600],
     'colofon_nl'     => ['Colofon (Nederlands)', 'textarea', 1500],
     'colofon_en'     => ['Colofon (Engels)', 'textarea', 1500],
-    'idle_seconds'   => ['Na hoeveel seconden zonder aanraking terug naar het startscherm?', 'number', 4],
+    'idle_seconds'   => ['Na hoeveel seconden zonder aanraking? (Zelf varen: terug naar het startscherm. Automatisch varen: de film speelt weer verder.)', 'number', 4],
     'stop_seconds'   => ['Hoeveel seconden blijft de boot bij een stop staan? (0 = wachten tot de bezoeker op Verder varen tikt)', 'number', 4],
     'video_file'     => ['Videobestand (pad vanaf de webroot)', 'text', 255],
     'video_duration' => ['Lengte van de film (seconden)', 'text', 10],

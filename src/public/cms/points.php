@@ -14,7 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $points = db()->query(
     'SELECT p.id, p.title_nl, p.time_start, p.time_end, p.is_published, p.updated_at, u.name AS editor,
-            (SELECT COUNT(*) FROM media m WHERE m.point_id = p.id) AS media_count
+            (SELECT COUNT(*) FROM media m WHERE m.point_id = p.id) AS media_count,
+            (SELECT m.file_path FROM media m WHERE m.point_id = p.id ORDER BY m.sort_order, m.id LIMIT 1) AS thumb
        FROM points p LEFT JOIN users u ON u.id = p.updated_by
       ORDER BY p.time_start, p.sort_order'
 )->fetchAll();
@@ -34,11 +35,12 @@ cms_header('Punten', $user, 'points');
 <?php else: ?>
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th scope="col">#</th><th scope="col">Titel</th><th scope="col">Tijd in de film</th><th scope="col">Bronnen</th><th scope="col">Status</th><th scope="col">Laatst gewijzigd</th><th scope="col"><span class="visually-hidden">Acties</span></th></tr></thead>
+  <thead><tr><th scope="col">#</th><th scope="col"><span class="visually-hidden">Foto</span></th><th scope="col">Titel</th><th scope="col">Tijd in de film</th><th scope="col">Bronnen</th><th scope="col">Status</th><th scope="col">Laatst gewijzigd</th><th scope="col"><span class="visually-hidden">Acties</span></th></tr></thead>
   <tbody>
   <?php foreach ($points as $i => $p): ?>
     <tr>
-      <td><?= $i + 1 ?></td>
+      <td><span class="stop-dot"><?= $i + 1 ?></span></td>
+      <td class="thumb-cell"><?php if ($p['thumb']): ?><img src="../uploads/<?= h($p['thumb']) ?>" alt="" class="thumb"><?php endif; ?></td>
       <td><a href="point-edit.php?id=<?= (int) $p['id'] ?>"><?= h($p['title_nl']) ?></a></td>
       <td><?= fmt_time((float) $p['time_start']) ?> – <?= fmt_time((float) $p['time_end']) ?></td>
       <td><?= (int) $p['media_count'] ?></td>

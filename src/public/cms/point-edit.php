@@ -97,6 +97,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('point-edit.php?id=' . $point['id'] . '#bronnen');
     }
 
+    if ($point && $action === 'move_media') {
+        $ids = db()->prepare('SELECT id FROM media WHERE point_id = ? ORDER BY sort_order, id');
+        $ids->execute([$point['id']]);
+        $order = $ids->fetchAll(PDO::FETCH_COLUMN);
+        $pos = array_search((int) ($_POST['media_id'] ?? 0), array_map('intval', $order), true);
+        $target = ($_POST['dir'] ?? '') === 'up' ? $pos - 1 : (($_POST['dir'] ?? '') === 'first' ? 0 : $pos + 1);
+        if ($pos !== false && $target >= 0 && $target < count($order) && $target !== $pos) {
+            $moved = array_splice($order, $pos, 1);
+            array_splice($order, $target, 0, $moved);
+            $upd = db()->prepare('UPDATE media SET sort_order = ? WHERE id = ? AND point_id = ?');
+            foreach ($order as $i => $mid) $upd->execute([$i + 1, $mid, $point['id']]);
+            flash('success', 'De volgorde van de bronnen is aangepast.');
+        }
+        redirect('point-edit.php?id=' . $point['id'] . '#bronnen');
+    }
+
     if ($point && $action === 'delete_media') {
         $stmt = db()->prepare('SELECT file_path FROM media WHERE id = ? AND point_id = ?');
         $stmt->execute([(int) ($_POST['media_id'] ?? 0), $point['id']]);
@@ -116,6 +132,11 @@ if ($point) {
     $media = $stmt->fetchAll();
 }
 $route = db()->query('SELECT video_time AS t, lat, lng FROM route_track ORDER BY video_time')->fetchAll();
+$stops = array_map(
+    fn($r, $i) => ['id' => (int) $r['id'], 'n' => $i + 1, 'title' => $r['title_nl'], 'lat' => (float) $r['lat'], 'lng' => (float) $r['lng']],
+    $all = db()->query('SELECT id, title_nl, lat, lng FROM points ORDER BY time_start, sort_order')->fetchAll(),
+    array_keys($all)
+);
 $sounds = ['' => 'Geen geluid', 'water' => 'Water (plons)', 'voetstappen' => 'Voetstappen', 'paard' => 'Paardenhoeven', 'bel' => 'Handbel stadsomroeper', 'klok' => 'Klok'];
 
 cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
@@ -158,7 +179,7 @@ cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
   <fieldset class="card">
     <legend>Wanneer in de film?</legend>
     <?php if ($videoFile): ?>
-      <video id="preview" class="preview" src="../<?= h($videoFile) ?>" controls muted preload="metadata"></video>
+      <video id="preview" class="preview" src="../<?= h($videoFile) ?>" controls muted preload="metadata" data-start="<?= h($form['time_start']) ?>"></video>
       <p class="hint">Spoel de film naar de juiste plek en druk op ‘Huidige videotijd gebruiken’.</p>
     <?php else: ?>
       <p class="hint">Er is nog geen film ingesteld (zie Instellingen). Vul de tijden in seconden in.</p>
@@ -185,8 +206,8 @@ cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
 
   <fieldset class="card">
     <legend>Waar op de kaart?</legend>
-    <p class="hint" id="hint-map">Klik op de kaart om de plek van het punt te kiezen. De groene lijn is de vaarroute.</p>
-    <div id="pick-map" class="pick-map" data-route="<?= h(json_encode($route)) ?>" aria-describedby="hint-map"></div>
+    <p class="hint" id="hint-map">Klik op de kaart of sleep de rode stip om de plek te kiezen. De groene stippen zijn de andere stops, de groene lijn is de vaarroute.</p>
+    <div id="pick-map" class="pick-map" data-mode="point" data-route="<?= h(json_encode($route)) ?>" data-stops="<?= h(json_encode($stops)) ?>" data-current="<?= $point ? (int) $point['id'] : 0 ?>" aria-describedby="hint-map"></div>
     <div class="cols">
       <div>
         <label for="lat">Breedtegraad *</label>
@@ -230,19 +251,33 @@ cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
 <section class="card" id="bronnen" aria-labelledby="bronnen-title">
   <h2 id="bronnen-title">Archiefbronnen</h2>
   <?php if ($media): ?>
+    <p class="hint">De eerste afbeelding verschijnt groot in het verhaalkaartje van de app; de andere als kleine foto's eronder.</p>
     <ul class="media-list">
-    <?php foreach ($media as $m): ?>
+    <?php foreach ($media as $mi => $m): ?>
       <li>
         <img src="../uploads/<?= h($m['file_path']) ?>" alt="<?= h($m['alt_nl']) ?>">
         <div>
-          <strong><?= h($m['caption_nl'] ?: $m['alt_nl']) ?></strong>
+          <?php if ($mi === 0): ?><span class="badge badge--on">Hoofdafbeelding</span><?php endif; ?>
+          <strong class="media-list__title"><?= h($m['caption_nl'] ?: $m['alt_nl']) ?></strong>
           <p class="muted"><?= h(implode(' · ', array_filter([$m['year'], $m['source']]))) ?></p>
+          <div class="actions">
+          <?php if (count($media) > 1): ?>
+            <form method="post">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="move_media">
+              <input type="hidden" name="media_id" value="<?= (int) $m['id'] ?>">
+              <?php if ($mi > 0): ?><button class="btn" name="dir" value="first">Maak hoofdafbeelding<span class="visually-hidden">: <?= h($m['alt_nl']) ?></span></button>
+              <button class="btn" name="dir" value="up" aria-label="Eén plek omhoog: <?= h($m['alt_nl']) ?>">▲</button><?php endif; ?>
+              <?php if ($mi < count($media) - 1): ?><button class="btn" name="dir" value="down" aria-label="Eén plek omlaag: <?= h($m['alt_nl']) ?>">▼</button><?php endif; ?>
+            </form>
+          <?php endif; ?>
           <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_media">
             <input type="hidden" name="media_id" value="<?= (int) $m['id'] ?>">
             <button class="btn btn--danger">Verwijderen<span class="visually-hidden"> <?= h($m['alt_nl']) ?></span></button>
           </form>
+          </div>
         </div>
       </li>
     <?php endforeach; ?>
