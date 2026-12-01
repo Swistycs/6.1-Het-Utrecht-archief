@@ -578,5 +578,5 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .start-choice__btn:active { transform: translateY(3px); box-shadow: none; }
 .start-choice__title { font-size: calc(var(--fs-base) * 1.25); font-weight: 700; }
 .start-choice__sub { font-size: var(--fs-small); line-height: 1.35; }
-.start-choice__btn--auto .start-choice__sub { color: #fff3f1; }
+.start-choice__btn--auto .start-choice__sub { color: #ffffff; }
 @media (max-width: 700px) { .start-choice { grid-template-columns: 1fr; } }

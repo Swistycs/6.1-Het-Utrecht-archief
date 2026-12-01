@@ -16,6 +16,19 @@ document.querySelectorAll('[data-use-time]').forEach((btn) => {
   });
 });
 
+document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {
+  const max = Number(input.dataset.maxBytes);
+  const msg = document.getElementById(input.getAttribute('aria-describedby'));
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    const tooBig = file && file.size > max;
+    const text = tooBig ? `Dit bestand is ${(file.size / 1048576).toFixed(1)} MB. Het maximum is ${Math.round(max / 1048576)} MB.` : '';
+    input.setCustomValidity(text);
+    input.setAttribute('aria-invalid', String(Boolean(tooBig)));
+    if (msg) { msg.textContent = text; msg.hidden = !tooBig; }
+  });
+});
+
 const GEBIED = [[52.0878, 5.1150], [52.0927, 5.1255]];
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.'));
 

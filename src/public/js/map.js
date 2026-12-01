@@ -49,6 +49,9 @@ export function createMap({ route, points, onPointSelect }) {
     maxBounds: KAART_GEBIED,
     maxBoundsViscosity: 1,
   });
+  const box = map.getContainer();
+  box.setAttribute('role', 'region');
+  box.setAttribute('aria-label', 'Luchtfoto van de vaarroute. Gebruik Tab om naar de genummerde punten te gaan.');
   L.tileLayer('assets/kaart/{z}/{x}/{y}.jpg', {
     minZoom: 16,
     maxZoom: 21,

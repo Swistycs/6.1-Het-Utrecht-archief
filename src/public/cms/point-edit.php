@@ -27,6 +27,11 @@ $form = $point ?? [
     'sound' => '', 'sort_order' => 0, 'is_published' => 0,
 ];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    flash('error', 'Het bestand is te groot. Het maximum is 5 MB. Verklein de afbeelding en probeer het opnieuw.');
+    redirect('point-edit.php' . ($id ? '?id=' . $id : '') . '#bronnen');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = $_POST['action'] ?? 'save';
@@ -292,7 +297,8 @@ cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
     <input type="hidden" name="action" value="add_media">
     <input type="hidden" name="MAX_FILE_SIZE" value="<?= UPLOAD_MAX_BYTES ?>">
     <label for="image">Afbeelding * <span class="hint">(JPG, PNG of WebP, maximaal 5 MB)</span></label>
-    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required data-max-bytes="<?= UPLOAD_MAX_BYTES ?>" aria-describedby="image-error">
+    <p class="field-error" id="image-error" hidden></p>
     <div class="cols">
       <div>
         <label for="alt_nl">Wat is er te zien? (alt-tekst) *</label>
