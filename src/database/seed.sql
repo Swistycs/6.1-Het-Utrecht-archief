@@ -11,25 +11,35 @@ INSERT INTO settings (setting_key, value) VALUES
 ('colofon_en', 'This application was made by De Werfwebbers (Levi Bhargava and Sem Stil) for Het Utrechts Archief, for the exhibition ‘Meet the Oudegracht’ (2027).');
 
 INSERT INTO route_track (video_time, lat, lng) VALUES
-(0.00, 52.089000, 5.121300),
-(14.30, 52.089199, 5.121168),
-(30.50, 52.089420, 5.121010),
-(40.80, 52.089560, 5.120900),
-(58.80, 52.089800, 5.120700),
-(101.40, 52.090406, 5.120380),
-(134.80, 52.090880, 5.120120),
-(159.80, 52.091230, 5.119900),
-(182.80, 52.091552, 5.119702);
+(0.00, 52.088995, 5.121245),
+(3.80, 52.089053, 5.121227),
+(13.71, 52.089204, 5.121169),
+(19.71, 52.089293, 5.121127),
+(27.67, 52.089413, 5.121071),
+(35.60, 52.089529, 5.121005),
+(43.78, 52.089645, 5.120916),
+(56.47, 52.089819, 5.120765),
+(70.98, 52.090019, 5.120593),
+(91.89, 52.090328, 5.120420),
+(96.17, 52.090393, 5.120397),
+(115.88, 52.090691, 5.120275),
+(131.94, 52.090939, 5.120220),
+(137.09, 52.091017, 5.120190),
+(146.11, 52.091152, 5.120127),
+(155.99, 52.091289, 5.120012),
+(161.85, 52.091365, 5.119929),
+(165.83, 52.091409, 5.119858),
+(182.80, 52.091594, 5.119550);
 
 INSERT INTO points (id, title_nl, text_nl, time_start, time_end, lat, lng, sound, sort_order, is_published) VALUES
-(1, 'Gaardbrug', 'De Gaardbrug is een van de bruggen over de Utrechtse Oudegracht en ontleent haar naam aan de vroegere bisschoppelijke tuin, die ook wel de ‘gaard’ werd genoemd. Vanaf de brug is er zicht op de Oudegracht en de Domtoren, dit maakt het een populaire plek om foto’s te maken.', 12.3, 28.5, 52.089199, 5.121168, 'water', 1, 1),
-(2, 'De middeleeuwse werven en werfkelders', 'Langs de gracht zie je de bijzondere combinatie van een hoger gelegen straat en een lager gelegen werf aan het water. Handelaren gebruikten de werfkelders om goederen op te slaan en rechtstreeks vanaf schepen aan te voeren. Zo groeide de Oudegracht uit tot een belangrijke handelsroute door de stad.', 28.5, 38.8, 52.089420, 5.121010, 'voetstappen', 2, 1),
-(3, 'Café De Postillon', 'Bij de Gaardbrug staat het pand van Café De Postillon (Lijnmarkt 50).', 38.8, 56.8, 52.089560, 5.120900, 'paard', 3, 1),
-(4, 'Lijnmarkt en Lichte Gaard', 'Aan de ene kant van de gracht zie je de achterkant van de huizen aan de Lijnmarkt, aan de andere kant de Lichte Gaard. Op de achtergrond ligt de Maartensbrug.', 56.8, 99.4, 52.089800, 5.120700, 'bel', 4, 1),
-(5, 'Maartensbrug', 'De Maartensbrug is de oudste brug over de Utrechtse Oudegracht. De brug werd oorspronkelijk de Borchbrug genoemd, omdat hij toegang gaf tot de bisschoppelijke burcht op de plek van het huidige Domplein. De eerste stenen brug werd in 1404 gebouwd en in 1906 verbreed om ruimte te maken voor het toenemende verkeer en de paardentram. De huidige naam verwijst naar Sint-Maarten, de beschermheilige van Utrecht.', 99.4, 132.8, 52.090406, 5.120380, 'paard', 5, 1),
-(6, 'Vismarkt', 'De Vismarkt is de oudste markt van Utrecht. Al eeuwenlang wordt op het gedeelte van de Oudegracht tussen de Stadhuisbrug en de Maartensbrug vis verhandeld. Dit deel van de gracht ontleent zijn naam dan ook aan de markt.', 132.8, 157.8, 52.090880, 5.120120, 'water', 6, 1),
-(7, 'Kalisbrug', 'De Kalisbrug, ook wel Visbrug genoemd, vormde een belangrijk onderdeel van de Vismarkt en diende als visafslag. Wanneer er voldoende vis was aangevoerd, kondigde de stadsomroeper de verkoop aan. De vis werd vers gehouden in viskaren die in de gracht hingen en verkocht vanaf visbanken op de brug. De traditionele vismarkt verdween aan het begin van de 20e eeuw, maar in de winkels aan de Vismarkt bleven nog lange tijd visverkopers actief. De laatste traditionele viswinkel sloot in 1970.', 157.8, 180.8, 52.091230, 5.119900, 'bel', 7, 1),
-(8, 'Stadhuisbrug en het stadhuis', 'De Stadhuisbrug dankt haar naam aan het Utrechtse stadhuis dat direct aan de brug ligt. Op deze plek zetelde het stadsbestuur al vanaf de 14e eeuw. De brug ontstond in de 16e eeuw, toen twee bestaande bruggen, de Broodbrug en de Huidenbrug, met elkaar werden verbonden en overkluisd. Het plein dat hierdoor ontstond, werd gebruikt voor openbare afkondigingen van besluiten van het stadsbestuur en kreeg later de naam Stadhuisbrug.', 180.8, 182.8, 52.091552, 5.119702, 'klok', 8, 1);
+(1, 'Gaardbrug', 'De Gaardbrug is een van de bruggen over de Utrechtse Oudegracht en ontleent haar naam aan de vroegere bisschoppelijke tuin, die ook wel de ‘gaard’ werd genoemd. Vanaf de brug is er zicht op de Oudegracht en de Domtoren, dit maakt het een populaire plek om foto’s te maken.', 12.4, 29.7, 52.089214, 5.121164, 'water', 1, 1),
+(2, 'De middeleeuwse werven en werfkelders', 'Langs de gracht zie je de bijzondere combinatie van een hoger gelegen straat en een lager gelegen werf aan het water. Handelaren gebruikten de werfkelders om goederen op te slaan en rechtstreeks vanaf schepen aan te voeren. Zo groeide de Oudegracht uit tot een belangrijke handelsroute door de stad.', 29.7, 44.1, 52.089472, 5.121038, 'voetstappen', 2, 1),
+(3, 'Café De Postillon', 'Bij de Gaardbrug staat het pand van Café De Postillon (Lijnmarkt 50).', 44.1, 62.4, 52.089677, 5.120889, 'paard', 3, 1),
+(4, 'Lijnmarkt en Lichte Gaard', 'Aan de ene kant van de gracht zie je de achterkant van de huizen aan de Lijnmarkt, aan de andere kant de Lichte Gaard. Op de achtergrond ligt de Maartensbrug.', 62.4, 95.1, 52.089929, 5.120671, 'bel', 4, 1),
+(5, 'Maartensbrug', 'De Maartensbrug is de oudste brug over de Utrechtse Oudegracht. De brug werd oorspronkelijk de Borchbrug genoemd, omdat hij toegang gaf tot de bisschoppelijke burcht op de plek van het huidige Domplein. De eerste stenen brug werd in 1404 gebouwd en in 1906 verbreed om ruimte te maken voor het toenemende verkeer en de paardentram. De huidige naam verwijst naar Sint-Maarten, de beschermheilige van Utrecht.', 95.1, 114.6, 52.090407, 5.120391, 'paard', 5, 1),
+(6, 'Vismarkt', 'De Vismarkt is de oudste markt van Utrecht. Al eeuwenlang wordt op het gedeelte van de Oudegracht tussen de Stadhuisbrug en de Maartensbrug vis verhandeld. Dit deel van de gracht ontleent zijn naam dan ook aan de markt.', 114.6, 134.1, 52.090702, 5.120273, 'water', 6, 1),
+(7, 'Kalisbrug', 'De Kalisbrug, ook wel Visbrug genoemd, vormde een belangrijk onderdeel van de Vismarkt en diende als visafslag. Wanneer er voldoende vis was aangevoerd, kondigde de stadsomroeper de verkoop aan. De vis werd vers gehouden in viskaren die in de gracht hingen en verkocht vanaf visbanken op de brug. De traditionele vismarkt verdween aan het begin van de 20e eeuw, maar in de winkels aan de Vismarkt bleven nog lange tijd visverkopers actief. De laatste traditionele viswinkel sloot in 1970.', 134.1, 166.4, 52.091002, 5.120196, 'bel', 7, 1),
+(8, 'Stadhuisbrug en het stadhuis', 'De Stadhuisbrug dankt haar naam aan het Utrechtse stadhuis dat direct aan de brug ligt. Op deze plek zetelde het stadsbestuur al vanaf de 14e eeuw. De brug ontstond in de 16e eeuw, toen twee bestaande bruggen, de Broodbrug en de Huidenbrug, met elkaar werden verbonden en overkluisd. Het plein dat hierdoor ontstond, werd gebruikt voor openbare afkondigingen van besluiten van het stadsbestuur en kreeg later de naam Stadhuisbrug.', 166.4, 182.8, 52.091437, 5.119811, 'klok', 8, 1);
 
 INSERT INTO media (point_id, file_path, alt_nl, caption_nl, source, sort_order) VALUES
 (1, 'e154e77cbae1bbade0538f04000a554f.jpg', 'De Oudegracht te Utrecht, vanaf de Gaardbrug, met links de achtergevels van de panden aan de Lijnmarkt en rechtse de Donkere Gaard', 'Gezicht op de Oudegracht te Utrecht, vanaf de Gaardbrug, met links de achtergevels van de panden aan de Lijnmarkt en rechtse de Donkere Gaard.', 'Het Utrechts Archief, catalogusnummer 903109 · Het Utrechts Archief, fotograaf/filmer', 1),

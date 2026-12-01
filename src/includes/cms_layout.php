@@ -20,6 +20,7 @@ function cms_header(string $title, ?array $user = null, string $active = ''): vo
   <meta name="robots" content="noindex">
   <title><?= h($title) ?> – CMS Ontmoet de Oudegracht</title>
   <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/cms.css">
 </head>
 <body class="<?= $user ? 'has-nav' : 'is-login' ?>">

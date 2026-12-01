@@ -1,4 +1,4 @@
-const VERSION = 'oudegracht-v3';
+const VERSION = 'oudegracht-v4';
 const SHELL = `${VERSION}-shell`;
 const MEDIA = 'oudegracht-media';
 const TILES = 'oudegracht-tiles';
@@ -17,6 +17,7 @@ const SHELL_FILES = [
   'vendor/leaflet/leaflet.js',
   'vendor/leaflet/leaflet.css',
   'assets/img/logo-hua.svg',
+  'favicon.svg',
   'api/content.php',
 ];
 

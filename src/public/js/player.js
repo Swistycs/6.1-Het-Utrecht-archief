@@ -1,5 +1,3 @@
-const SKIP_SECONDS = 10;
-
 function createFakeClock(duration) {
   let base = 0;
   let startedAt = null;
@@ -38,8 +36,6 @@ export async function createPlayer({ settings, onTime, onState }) {
   const btnPlay = document.getElementById('btn-play');
   const playIcon = document.getElementById('play-icon');
   const playText = document.getElementById('play-text');
-  const btnBack = document.getElementById('btn-back');
-  const btnFwd = document.getElementById('btn-forward');
   const range = document.getElementById('timeline');
   const timeCur = document.getElementById('time-current');
   const timeTot = document.getElementById('time-total');
@@ -87,8 +83,6 @@ export async function createPlayer({ settings, onTime, onState }) {
   range.addEventListener('input', () => seek(Number(range.value)));
 
   btnPlay.addEventListener('click', toggle);
-  btnBack?.addEventListener('click', () => seek(media.currentTime - SKIP_SECONDS));
-  btnFwd?.addEventListener('click', () => seek(media.currentTime + SKIP_SECONDS));
   function updatePlayButton() {
     const playing = !media.paused && !media.ended;
     playIcon.textContent = playing ? '❚❚' : '▶';
