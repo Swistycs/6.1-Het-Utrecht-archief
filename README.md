@@ -186,6 +186,7 @@ docker compose exec web php /var/www/database/create-admin.php "Jouw Naam" jij@v
 | Route | IJkpunten van de vaarroute (tijd in de film → plek op de kaart) |
 | Instellingen | Intro, colofon, idle-tijd, tijd per stop (automatisch verder varen, 0 = wachten), videobestand en lengte |
 | Gebruikers | Alleen voor beheerders: redacteuren en beheerders toevoegen/verwijderen |
+| Mijn account | Eigen wachtwoord wijzigen (doe dit direct na de overdracht) |
 
 Beveiliging (TO H6): wachtwoorden met `password_hash`, min. 12 tekens, blokkade na 5 mislukte pogingen (15 min), sessie verloopt na 30 min, CSRF-token op elk formulier, alle uitvoer via `htmlspecialchars`, uploads gecontroleerd op echte bestandsinhoud (max 5 MB, willekeurige naam, geen PHP in `/uploads`), PDO prepared statements, CSP-header.
 
@@ -198,11 +199,12 @@ Beveiliging (TO H6): wachtwoorden met `password_hash`, min. 12 tekens, blokkade 
 
 ## Status
 
-- [x] Sprint 1: database + seed, JSON-API, basislayout, videospeler + tijdlijn, Leaflet-kaart met route, synchronisatie video ↔ kaart
-- [x] Sprint 2: layout in HUA-huisstijl (3 kolommen), infokolom met bronnen + ‘volgende stop’, attract mode + idle-reset, CMS (login, punten, bronnen, route, instellingen, gebruikers), echte film
-- [ ] Nog uit sprint 2: geluidseffecten (audio.js), eerste usability-test
-- [ ] Sprint 3: tests (WCAG, browsers, touch, beveiliging, duurtest), NL/EN, testrapport, demovideo
+Klaar voor oplevering (feature freeze 4 december 2026):
 
-De inhoud in `seed.sql` komt uit ‘Bronmateriaal en info’ van HUA: 8 locaties van net voor de Gaardbrug tot onder de Stadhuisbrug (1, 1a, 1b, 1c, 2, 2a, 3 en 5). De posities komen uit OpenStreetMap; de tijden zijn berekend op afstand langs de gracht en moeten nog worden afgestemd op de film (CMS → Route en Punten). Bij 1b en 1c gaf HUA geen tekst; die korte teksten zijn gebaseerd op de omschrijvingen in de beeldbank.
+- Webapplicatie: film + meelopende luchtfotokaart, 8 stops met teksten en archiefbeelden van HUA, opstartkeuze Automatisch varen (lus) / Zelf varen, geluid, offline werking
+- CMS: punten, archiefbeelden (volgorde), vaarroute (slepen op de luchtfoto), instellingen, gebruikers, eigen wachtwoord wijzigen
+- Getest: zie `docs/Testrapport_Ontmoet_de_Oudegracht.md` (Lighthouse toegankelijkheid 100)
 
-**Huisstijl:** kleuren en stijl komen uit de CSS van hetutrechtsarchief.nl (rood `#d72f19`, petrolgroen `#247065`, blauw `#455cc7`, `#333` op `#f6f6f6`, strakke hoeken, harde schaduw). Het lettertype van HUA (Akzidenz-Grotesk Next) is een licentiefont; we vallen terug op Archivo. Controleer alles nog tegen `HUA_huisstijlmanual digitaal_2.pdf` (Notion).
+Documenten in `docs/`: debriefing, plan van aanpak, technisch ontwerp, offerte, planning, **testrapport**, **handleiding CMS** (met screenshots) en **draaiboek demovideo**.
+
+Nog te doen (zie testrapport §9): usability-test met 3 personen, test op het echte digibord, 8-uursduurtest, tijden fijn afstemmen op de film, teksten 1b/1c laten controleren door HUA.

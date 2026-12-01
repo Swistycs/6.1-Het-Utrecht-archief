@@ -7,6 +7,7 @@ function cms_header(string $title, ?array $user = null, string $active = ''): vo
         'points'   => ['points.php', 'Punten'],
         'route'    => ['route.php', 'Route'],
         'settings' => ['settings.php', 'Instellingen'],
+        'account'  => ['account.php', 'Mijn account'],
     ];
     if ($user && $user['role'] === 'admin') {
         $nav['users'] = ['users.php', 'Gebruikers'];
