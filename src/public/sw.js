@@ -1,4 +1,4 @@
-const VERSION = 'oudegracht-v4';
+const VERSION = 'oudegracht-v5';
 const SHELL = `${VERSION}-shell`;
 const MEDIA = 'oudegracht-media';
 const TILES = 'oudegracht-tiles';
@@ -22,7 +22,7 @@ const SHELL_FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -55,7 +55,7 @@ async function networkFirst(request) {
   const cache = await caches.open(SHELL);
   let res = null;
   try {
-    res = await fetch(request);
+    res = await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
     if (res.ok) {
       cache.put(request, res.clone());
       return res;

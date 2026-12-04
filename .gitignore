@@ -8,3 +8,4 @@ src/public/assets/video/*
 .DS_Store
 ~$*
 ~WRL*.tmp
+docs/video/
