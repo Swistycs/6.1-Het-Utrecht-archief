@@ -83,6 +83,7 @@ Bij elk punt kun je een of meer afbeeldingen uit het archief tonen.
 
 - De **Hoofdafbeelding** (de eerste) verschijnt groot in het verhaalkaartje; de andere als kleine foto’s eronder die bezoekers kunnen aantikken.
 - **Maak hoofdafbeelding** en de pijltjes **▲ ▼** veranderen de volgorde.
+- **Gegevens aanpassen** klapt een formulier open waarin je de alt-tekst, het bijschrift, de bronvermelding en het jaar van een afbeelding wijzigt. Klik daarna op **Gegevens opslaan**.
 - **Verwijderen** haalt de afbeelding weg (definitief).
 
 **Een afbeelding toevoegen**

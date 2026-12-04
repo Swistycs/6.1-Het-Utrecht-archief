@@ -7,6 +7,28 @@ $id = (int) ($_GET['id'] ?? 0);
 $videoFile = setting('video_file');
 $videoDuration = (float) setting('video_duration', '0');
 
+function media_fields(array $in): array
+{
+    $e = [];
+    $d = [
+        'alt_nl'     => str_field($in, 'alt_nl', 255, true, 'beschrijving van de afbeelding (alt-tekst)', $e),
+        'source'     => str_field($in, 'source', 255, true, 'bronvermelding', $e),
+        'caption_nl' => str_field($in, 'caption_nl', 255, false, 'bijschrift', $e),
+        'alt_en'     => str_field($in, 'alt_en', 255, false, 'alt-tekst (Engels)', $e),
+        'caption_en' => str_field($in, 'caption_en', 255, false, 'bijschrift (Engels)', $e),
+        'year'       => null,
+    ];
+    $yearRaw = trim((string) ($in['year'] ?? ''));
+    if ($yearRaw !== '') {
+        if (!ctype_digit($yearRaw) || (int) $yearRaw < 1000 || (int) $yearRaw > (int) date('Y')) {
+            $e['year'] = 'Vul een geldig jaartal in, bijvoorbeeld 1929.';
+        } else {
+            $d['year'] = (int) $yearRaw;
+        }
+    }
+    return [$d, $e];
+}
+
 function load_point(int $id): ?array
 {
     $stmt = db()->prepare('SELECT * FROM points WHERE id = ?');
@@ -71,21 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($point && $action === 'add_media') {
-        $mErr = [];
-        $alt = str_field($_POST, 'alt_nl', 255, true, 'beschrijving van de afbeelding (alt-tekst)', $mErr);
-        $source = str_field($_POST, 'source', 255, true, 'bronvermelding', $mErr);
-        $caption = str_field($_POST, 'caption_nl', 255, false, 'bijschrift', $mErr);
-        $altEn = str_field($_POST, 'alt_en', 255, false, 'alt-tekst (Engels)', $mErr);
-        $captionEn = str_field($_POST, 'caption_en', 255, false, 'bijschrift (Engels)', $mErr);
-        $yearRaw = trim((string) ($_POST['year'] ?? ''));
-        $year = null;
-        if ($yearRaw !== '') {
-            if (!ctype_digit($yearRaw) || (int) $yearRaw < 1000 || (int) $yearRaw > (int) date('Y')) {
-                $mErr['year'] = 'Vul een geldig jaartal in, bijvoorbeeld 1929.';
-            } else {
-                $year = (int) $yearRaw;
-            }
-        }
+        [$md, $mErr] = media_fields($_POST);
         if (!$mErr) {
             [$file, $upErr] = store_image_upload($_FILES['image'] ?? null);
             if ($upErr) $mErr['image'] = $upErr;
@@ -95,11 +103,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             db()->prepare('INSERT INTO media (point_id, file_path, alt_nl, alt_en, caption_nl, caption_en, source, year, sort_order)
                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(m.sort_order), 0) + 1 FROM media m WHERE m.point_id = ?))')
-                ->execute([$point['id'], $file, $alt, $altEn, $caption, $captionEn, $source, $year, $point['id']]);
+                ->execute([$point['id'], $file, $md['alt_nl'], $md['alt_en'], $md['caption_nl'], $md['caption_en'], $md['source'], $md['year'], $point['id']]);
             db()->prepare('UPDATE points SET updated_by = ? WHERE id = ?')->execute([$user['id'], $point['id']]);
             flash('success', 'De archiefbron is toegevoegd.');
         }
         redirect('point-edit.php?id=' . $point['id'] . '#bronnen');
+    }
+
+    if ($point && $action === 'edit_media') {
+        [$md, $mErr] = media_fields($_POST);
+        $mid = (int) ($_POST['media_id'] ?? 0);
+        if ($mErr) {
+            flash('error', 'De gegevens zijn niet opgeslagen. ' . implode(' ', $mErr));
+        } else {
+            $upd = db()->prepare('UPDATE media SET alt_nl = ?, alt_en = ?, caption_nl = ?, caption_en = ?, source = ?, year = ? WHERE id = ? AND point_id = ?');
+            $upd->execute([$md['alt_nl'], $md['alt_en'], $md['caption_nl'], $md['caption_en'], $md['source'], $md['year'], $mid, $point['id']]);
+            db()->prepare('UPDATE points SET updated_by = ? WHERE id = ?')->execute([$user['id'], $point['id']]);
+            flash('success', 'De gegevens van de archiefbron zijn opgeslagen.');
+        }
+        redirect('point-edit.php?id=' . $point['id'] . '#bron-' . $mid);
     }
 
     if ($point && $action === 'move_media') {
@@ -283,6 +305,40 @@ cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
             <button class="btn btn--danger">Verwijderen<span class="visually-hidden"> <?= h($m['alt_nl']) ?></span></button>
           </form>
           </div>
+          <details class="media-edit" id="bron-<?= (int) $m['id'] ?>">
+            <summary class="btn">Gegevens aanpassen<span class="visually-hidden">: <?= h($m['alt_nl']) ?></span></summary>
+            <form method="post" class="form">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="edit_media">
+              <input type="hidden" name="media_id" value="<?= (int) $m['id'] ?>">
+              <?php $f = 'm' . (int) $m['id']; ?>
+              <div class="cols">
+                <div>
+                  <label for="<?= $f ?>-alt">Wat is er te zien? (alt-tekst) *</label>
+                  <input id="<?= $f ?>-alt" name="alt_nl" maxlength="255" required value="<?= h($m['alt_nl']) ?>">
+                  <label for="<?= $f ?>-cap">Bijschrift</label>
+                  <input id="<?= $f ?>-cap" name="caption_nl" maxlength="255" value="<?= h($m['caption_nl']) ?>">
+                </div>
+                <div>
+                  <label for="<?= $f ?>-alten">Alt-tekst (Engels)</label>
+                  <input id="<?= $f ?>-alten" name="alt_en" maxlength="255" lang="en" value="<?= h($m['alt_en']) ?>">
+                  <label for="<?= $f ?>-capen">Bijschrift (Engels)</label>
+                  <input id="<?= $f ?>-capen" name="caption_en" maxlength="255" lang="en" value="<?= h($m['caption_en']) ?>">
+                </div>
+              </div>
+              <div class="cols">
+                <div>
+                  <label for="<?= $f ?>-src">Bronvermelding *</label>
+                  <input id="<?= $f ?>-src" name="source" maxlength="255" required value="<?= h($m['source']) ?>">
+                </div>
+                <div>
+                  <label for="<?= $f ?>-year">Jaar</label>
+                  <input id="<?= $f ?>-year" name="year" inputmode="numeric" maxlength="4" value="<?= h($m['year']) ?>">
+                </div>
+              </div>
+              <div class="form-actions"><button class="btn btn--primary">Gegevens opslaan</button></div>
+            </form>
+          </details>
         </div>
       </li>
     <?php endforeach; ?>

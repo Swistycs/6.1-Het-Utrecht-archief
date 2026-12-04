@@ -133,3 +133,9 @@ input[type="file"] { border-style: dashed; }
 .media-list .badge { margin-bottom: 0.2em; }
 .media-list .actions { margin-top: 0.4em; }
 .media-list .actions .btn { min-height: 40px; }
+.media-edit { margin-top: 0.6em; }
+.media-edit > summary { list-style: none; display: inline-flex; min-height: 40px; }
+.media-edit > summary::-webkit-details-marker { display: none; }
+.media-edit[open] > summary { background: var(--hua-green); color: #fff; }
+.media-edit .form { margin-top: 0.6em; padding: 1em; background: var(--hua-bg); }
+.media-list li { grid-template-columns: 160px minmax(0, 1fr); }
