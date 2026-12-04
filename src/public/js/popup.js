@@ -3,6 +3,7 @@ const TEASER_MS = 5000;
 export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 }) {
   const el = document.getElementById('stop-popup');
   const num = document.getElementById('popup-num');
+  const label = document.getElementById('popup-label');
   const title = document.getElementById('popup-title');
   const text = document.getElementById('popup-text');
   const figure = document.getElementById('popup-figure');
@@ -80,6 +81,7 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
     clearTimeout(timer);
     stopCountdown();
     num.textContent = String(points.indexOf(p) + 1);
+    label.textContent = `Stop ${points.indexOf(p) + 1} van ${points.length}`;
     title.textContent = p.title_nl;
     text.textContent = p.text_nl;
     figure.hidden = !p.media.length || teaser;

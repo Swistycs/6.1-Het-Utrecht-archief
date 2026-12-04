@@ -29,7 +29,7 @@ async function cachedVideoUrl(file) {
   }
 }
 
-export async function createPlayer({ settings, onTime, onState }) {
+export async function createPlayer({ settings, onTime, onState, onEnded }) {
   const videoEl = document.getElementById('film');
   const placeholder = document.getElementById('film-placeholder');
   const placeholderTime = document.getElementById('placeholder-time');
@@ -115,14 +115,14 @@ export async function createPlayer({ settings, onTime, onState }) {
       onTime(t);
     }
     if (!(media instanceof HTMLMediaElement) && !media.paused && media.ended) {
-      if (loop) { media.currentTime = 0; } else { media.pause(); updatePlayButton(); }
+      if (loop) { media.currentTime = 0; } else { media.pause(); updatePlayButton(); onEnded?.(); }
     }
   }
   (function loop() { tick(); requestAnimationFrame(loop); })();
   if (media instanceof HTMLMediaElement) {
     media.addEventListener('play', updatePlayButton);
     media.addEventListener('pause', updatePlayButton);
-    media.addEventListener('ended', updatePlayButton);
+    media.addEventListener('ended', () => { updatePlayButton(); onEnded?.(); });
   }
   return {
     duration,

@@ -32,8 +32,9 @@ function initDialogs(settings) {
   return { intro, colofon };
 }
 
+const STARTBEELD = 8;
 const TILE_COLORS = ['var(--hua-paars)', 'var(--hua-groenbeige)', 'var(--hua-beige-55)', 'var(--hua-paars-45)', 'var(--hua-green)', 'var(--hua-red)'];
-const TILE_PATTERN = 'pcpcp' + 'cpcpp';
+const TILE_PATTERN = 'pcp' + 'ppc' + 'cpp' + 'pcp';
 
 function buildMosaic(el, points) {
   const photos = points.flatMap((p) => p.media.slice(0, 1).map((m) => m.url));
@@ -115,12 +116,58 @@ async function init() {
     },
   });
 
+  const endDlg = document.getElementById('dlg-end');
+  const endGrid = document.getElementById('end-grid');
+  const first = points[0];
+  const last = points[points.length - 1];
+  document.getElementById('end-text').textContent =
+    `Je hebt de hele vaartocht gemaakt${first && last ? `, van de ${first.title_nl} tot de ${last.title_nl}` : ''}. Tik op een stop om er nog eens naartoe te varen.`;
+  endGrid.replaceChildren(...points.map((p, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'end-card';
+    const m = p.media[0];
+    if (m) {
+      const img = document.createElement('img');
+      img.src = m.url;
+      img.alt = '';
+      img.loading = 'lazy';
+      b.append(img);
+    }
+    const n = document.createElement('span');
+    n.className = 'end-card__num';
+    n.textContent = String(i + 1);
+    const t = document.createElement('span');
+    t.className = 'end-card__title';
+    t.textContent = p.title_nl;
+    b.append(n, t);
+    b.setAttribute('aria-label', `Stop ${i + 1}: ${p.title_nl}. Vaar hierheen.`);
+    b.addEventListener('click', () => { endDlg.close('stop'); sailTo(p); });
+    li.append(b);
+    return li;
+  }));
+  endDlg.addEventListener('close', () => {
+    if (endDlg.returnValue === 'opnieuw') {
+      popup.hide();
+      player.seek(0);
+      player.play();
+    }
+  });
+  endDlg.addEventListener('click', (e) => { if (e.target === endDlg) endDlg.close(); });
+
   player = await createPlayer({
     settings,
     points,
     onTime: (t) => {
       map.setTime(t);
       info.update(t);
+    },
+    onEnded: () => {
+      if (mode !== 'zelf' || inAttract || endDlg.open) return;
+      popup.hide();
+      endDlg.returnValue = '';
+      endDlg.showModal();
     },
     onState: (playing) => {
       if (playing && !inAttract) startAmbient();
@@ -169,7 +216,7 @@ async function init() {
   idle = createIdle({ seconds: settings.idle_seconds, onIdle: () => (mode === 'auto' ? resumeAuto() : enterAttract()) });
 
   function resumeAuto() {
-    [dialogs.intro, dialogs.colofon].forEach((d) => d.open && d.close());
+    [dialogs.intro, dialogs.colofon, endDlg].forEach((d) => d.open && d.close());
     setSoundEnabled(true);
     showSound();
     popup.hide();
@@ -194,10 +241,10 @@ async function init() {
     showSound();
     popup.hide();
     idle.stop();
-    [dialogs.intro, dialogs.colofon].forEach((d) => d.open && d.close());
+    [dialogs.intro, dialogs.colofon, endDlg].forEach((d) => d.open && d.close());
     player.setLoop(false);
     player.pause();
-    player.seek(0);
+    player.seek(STARTBEELD);
     attract.hidden = false;
     attract.focus();
   }

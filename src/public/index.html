@@ -43,13 +43,20 @@
         </div>
         <div class="stop-popup" id="stop-popup" hidden>
           <figure class="stop-popup__figure" id="popup-figure" hidden>
-            <img id="popup-img" alt="">
-            <figcaption id="popup-caption"></figcaption>
+            <div class="stop-popup__photo">
+              <img id="popup-img" alt="">
+              <figcaption id="popup-caption"></figcaption>
+            </div>
             <div class="stop-popup__thumbs" id="popup-thumbs"></div>
           </figure>
           <div class="stop-popup__body">
-            <p class="stop-popup__label">Je bent bij stop <span id="popup-num"></span></p>
-            <h3 class="stop-popup__title" id="popup-title"></h3>
+            <div class="stop-popup__head">
+              <span class="stop-popup__badge" id="popup-num" aria-hidden="true"></span>
+              <div>
+                <p class="stop-popup__label" id="popup-label"></p>
+                <h3 class="stop-popup__title" id="popup-title"></h3>
+              </div>
+            </div>
             <p class="stop-popup__text" id="popup-text"></p>
             <div class="stop-popup__actions">
               <button type="button" class="btn btn--play stop-popup__btn" id="popup-continue">Verder varen <span aria-hidden="true">▶</span></button>
@@ -98,12 +105,14 @@
   </footer>
 
   <button type="button" class="attract" id="attract" hidden>
-    <span class="attract__card">
-      <span class="attract__mosaic" id="attract-mosaic" aria-hidden="true"></span>
+    <span class="attract__inner">
       <span class="attract__text">
-        <span class="attract__title">Tik om te varen over de Oudegracht van 1929</span>
-        <span class="attract__sub">Ontdek wat de filmcamera zag, bijna 100 jaar geleden</span>
+        <span class="attract__kicker">Het Utrechts Archief</span>
+        <span class="attract__title">Ontmoet de Oudegracht <span class="attract__year">1929</span></span>
+        <span class="attract__sub">Vaar mee met een film van bijna honderd jaar oud en ontdek de werven, bruggen en markten langs de gracht.</span>
+        <span class="attract__cta"><span class="attract__cta-icon" aria-hidden="true">▶</span> Tik om te varen</span>
       </span>
+      <span class="attract__mosaic" id="attract-mosaic" aria-hidden="true"></span>
     </span>
   </button>
 
@@ -114,9 +123,9 @@
     <h2 id="intro-title">Welkom aan boord!</h2>
     <p id="intro-text"></p>
     <ol class="steps">
-      <li><span class="stop-num" aria-hidden="true">1</span> Druk op <strong>Ga varen</strong> en vaar mee</li>
-      <li><span class="stop-num" aria-hidden="true">2</span> Tik op een nummer op de kaart om erheen te varen</li>
-      <li><span class="stop-num" aria-hidden="true">3</span> Bekijk foto’s en verhalen uit het archief</li>
+      <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span> Druk op <strong>Ga varen</strong> en vaar mee</li>
+      <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg></span> Tik op een nummer op de kaart om erheen te varen</li>
+      <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 17l5-5 3.5 3.5L16 13l3.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></svg></span> Bekijk foto’s en verhalen uit het archief</li>
     </ol>
     <form method="dialog"><button class="btn btn--play btn--wide" value="varen">Ga varen <span aria-hidden="true">▶</span></button></form>
   </dialog>
@@ -134,6 +143,14 @@
         <span class="start-choice__sub">Bezoekers starten zelf de vaartocht en tikken door de stops</span>
       </button>
     </form>
+  </dialog>
+
+  <dialog id="dlg-end" class="dialog dialog--end" aria-labelledby="end-title">
+    <p class="block__label">Eindpunt</p>
+    <h2 id="end-title">Aangekomen!</h2>
+    <p id="end-text"></p>
+    <ul class="end-grid" id="end-grid"></ul>
+    <form method="dialog" class="end-actions"><button class="btn btn--play" value="opnieuw">Vaar opnieuw <span aria-hidden="true">▶</span></button></form>
   </dialog>
 
   <dialog id="dlg-colofon" class="dialog" aria-labelledby="colofon-title">
