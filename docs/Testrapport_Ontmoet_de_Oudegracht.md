@@ -12,7 +12,7 @@
 
 | Onderdeel | Resultaat |
 |---|---|
-| Testgevallen uit het technisch ontwerp (T01–T20) | **18 geslaagd**, 1 niet gebouwd (T07, Engels), 1 verkort uitgevoerd (T20, duurtest) |
+| Testgevallen uit het technisch ontwerp (T01–T20) | **19 geslaagd**, 1 verkort uitgevoerd (T20, duurtest) |
 | Extra tests (nieuwe functies, N1–N8) | **8 van 8 geslaagd** |
 | Lighthouse toegankelijkheid | **100** (eis: 95 of hoger) |
 | Lighthouse prestaties / best practices | 93 / 96 |
@@ -48,7 +48,7 @@ Tests zijn zoveel mogelijk **geautomatiseerd** uitgevoerd: een script bootst een
 | T04 | Video bereikt starttijd van een punt | Infopaneel, punt licht op, geluid | Film pauzeert op 12,4 s bij Gaardbrug; kaartje met tekst (272 tekens) en 2 archiefbeelden; punt rood op de kaart; geluidseffect via Web Audio | ✅ |
 | T05 | Tik op een punt op de kaart | Video springt naar dat punt | Film naar 95,1 s, kaartje ‘Maartensbrug’ | ✅ |
 | T06 | Tijdlijn verslepen / tikken | Video en kaart synchroon | Film naar 155,5 s; status ‘Kalisbrug’; boot en punten bijgewerkt | ✅ |
-| T07 | Taal wisselen naar Engels | Alles in het Engels | **Niet gebouwd.** Meertaligheid was ‘Could’ (W05). De Engelse velden staan wel in het CMS. | ➖ |
+| T07 | Taal wisselen naar Engels | Alles in het Engels | Knop **English / Nederlands** in de bovenbalk en op het startscherm. Alle knoppen, de kaart, de stops, de intro, het eindscherm en het colofon wisselen mee. Na de idle-tijd gaat de taal terug naar Nederlands. Geen JavaScript-fouten. De Engelse teksten moet HUA nog nalezen. | ✅ |
 | T08 | Knop ‘Over’ | Colofon verschijnt | Colofon met makers en bronnen (HUA, PDOK) | ✅ |
 | T09 | 90 seconden niets doen | Terug naar startscherm, alles gereset | Na 90 s startscherm, film op 0, geluid weer aan | ✅ |
 | T10 | Internet uit, applicatie herladen | Werkt met gecachte inhoud | Webserver echt uitgezet: app laadt, film springt naar Maartensbrug, foto en 30 kaarttegels laden, film speelt verder | ✅ |
@@ -165,4 +165,4 @@ Er zijn geen aanwijzingen voor een geheugenlek. De volledige duurtest van 8 uur 
 | Duurtest 8 uur | Te lang voor deze testronde | Op het digibord, ‘s nachts |
 | Tijdcodes afstemmen op de film | Tijden zijn berekend op afstand langs de gracht | Via CMS → Route en Punten |
 | Teksten bij 1b en 1c | HUA leverde geen tekst; korte teksten op basis van de beeldbank | Laten controleren door Ellen Blom |
-| Meertaligheid (T07) | ‘Could’, niet gebouwd | Eventueel na de oplevering |
+| Engelse teksten (T07) | Vertaald door het team | HUA laat de vertaling nalezen |
