@@ -1,4 +1,4 @@
-const VERSION = 'oudegracht-v6';
+const VERSION = 'oudegracht-v7';
 const SHELL = `${VERSION}-shell`;
 const MEDIA = 'oudegracht-media';
 const TILES = 'oudegracht-tiles';
@@ -57,6 +57,7 @@ async function networkFirst(request) {
   let res = null;
   try {
     res = await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
+    if (res.redirected) return Response.redirect(res.url, 302);
     if (res.ok) {
       cache.put(request, res.clone());
       return res;
@@ -84,7 +85,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin || url.pathname.includes('/cms/')) return;
+  if (url.origin !== self.location.origin || /\/cms(\/|$)/.test(url.pathname) || url.pathname.endsWith('.php') && !url.pathname.includes('/api/')) return;
   if (url.pathname.includes('/assets/kaart/')) {
     event.respondWith(cacheFirst(request, TILES));
     return;
