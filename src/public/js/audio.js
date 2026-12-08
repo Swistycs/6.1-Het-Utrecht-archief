@@ -96,6 +96,48 @@ const EFFECTS = {
       tone(t + d, { freq: 220 * 3, release: 0.9, peak: 0.05 });
     });
   },
+  meeuwen(t) {
+    [[0, 1900, 1100], [0.42, 2100, 1250], [0.78, 1750, 1000], [1.6, 2000, 1150]].forEach(([d, hi, lo]) => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(hi, t + d);
+      o.frequency.exponentialRampToValueAtTime(lo, t + d + 0.28);
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = 1600;
+      f.Q.value = 2.5;
+      const g = envGain(t + d, 0.02, 0.06, 0.22, 0.09);
+      o.connect(f).connect(g).connect(master);
+      o.start(t + d);
+      o.stop(t + d + 0.4);
+    });
+  },
+  markt(t) {
+    for (let i = 0; i < 14; i++) {
+      const d = i * 0.18 + Math.random() * 0.1;
+      const freq = 350 + Math.random() * 900;
+      noiseHit(t + d, { freq, type: 'bandpass', q: 7, attack: 0.04, hold: 0.08, release: 0.2, peak: 0.12 + Math.random() * 0.1 });
+    }
+  },
+  kar(t) {
+    noiseHit(t, { freq: 260, attack: 0.3, hold: 1.6, release: 0.6, peak: 0.35 });
+    for (let i = 0; i < 18; i++) {
+      noiseHit(t + 0.15 + i * 0.11 + Math.random() * 0.03, { freq: 180 + Math.random() * 120, q: 1.5, type: 'bandpass', attack: 0.003, release: 0.05, peak: 0.5 });
+    }
+  },
+  stoomfluit(t) {
+    [520, 655].forEach((freq) => {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq * 0.96, t);
+      o.frequency.linearRampToValueAtTime(freq, t + 0.15);
+      const g = envGain(t, 0.12, 1.1, 0.5, 0.14);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + 1.9);
+    });
+    noiseHit(t, { freq: 2400, type: 'bandpass', q: 1.2, attack: 0.1, hold: 1.1, release: 0.5, peak: 0.05 });
+  },
 };
 
 export function playEffect(name) {
@@ -122,12 +164,29 @@ export function startAmbient() {
   src.connect(f).connect(g).connect(master);
   src.start();
   lfo.start();
-  ambient = { src, lfo, g };
+  const motor = ctx.createOscillator();
+  motor.type = 'sawtooth';
+  motor.frequency.value = 52;
+  const motorFilter = ctx.createBiquadFilter();
+  motorFilter.type = 'lowpass';
+  motorFilter.frequency.value = 160;
+  const motorGain = ctx.createGain();
+  motorGain.gain.value = 0.035;
+  const putt = ctx.createOscillator();
+  putt.type = 'square';
+  putt.frequency.value = 4.6;
+  const puttDepth = ctx.createGain();
+  puttDepth.gain.value = 0.035;
+  putt.connect(puttDepth).connect(motorGain.gain);
+  motor.connect(motorFilter).connect(motorGain).connect(g);
+  motor.start();
+  putt.start();
+  ambient = { src, lfo, g, extra: [motor, putt] };
 }
 
 export function stopAmbient() {
   if (!ambient) return;
-  const { src, lfo, g } = ambient;
+  const { src, lfo, g, extra = [] } = ambient;
   ambient = null;
   const t = ctx.currentTime;
   g.gain.cancelScheduledValues(t);
@@ -135,6 +194,7 @@ export function stopAmbient() {
   g.gain.linearRampToValueAtTime(0, t + 0.8);
   src.stop(t + 0.9);
   lfo.stop(t + 0.9);
+  extra.forEach((o) => o.stop(t + 0.9));
 }
 
 export function setSoundEnabled(on) {

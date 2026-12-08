@@ -1,3 +1,4 @@
+import { t, field, onLangChange } from './i18n.js';
 export function positionAt(route, t) {
   if (!route.length) return null;
   if (t <= route[0].t) return [route[0].lat, route[0].lng];
@@ -32,8 +33,8 @@ const BOAT_SVG = `<svg class="boat" viewBox="0 0 40 124" aria-hidden="true">
 </svg>`;
 
 const HERKENNINGSPUNTEN = [
-  { naam: 'Domtoren', lat: 52.090653, lng: 5.121309 },
-  { naam: 'Stadhuis', lat: 52.091881, lng: 5.119292 },
+  { key: 'domtoren', lat: 52.090653, lng: 5.121309 },
+  { key: 'stadhuis', lat: 52.091881, lng: 5.119292 },
 ];
 
 const KAART_GEBIED = [[52.0878, 5.1150], [52.0927, 5.1255]];
@@ -51,7 +52,7 @@ export function createMap({ route, points, onPointSelect }) {
   });
   const box = map.getContainer();
   box.setAttribute('role', 'region');
-  box.setAttribute('aria-label', 'Luchtfoto van de vaarroute. Gebruik Tab om naar de genummerde punten te gaan.');
+  box.setAttribute('aria-label', t('kaart_aria'));
   L.tileLayer('assets/kaart/{z}/{x}/{y}.jpg', {
     minZoom: 16,
     maxZoom: 21,
@@ -70,7 +71,7 @@ export function createMap({ route, points, onPointSelect }) {
 
   HERKENNINGSPUNTEN.forEach((h) => {
     L.marker([h.lat, h.lng], {
-      icon: L.divIcon({ className: 'map-label', html: `<span>${h.naam}</span>`, iconSize: null }),
+      icon: L.divIcon({ className: 'map-label', html: `<span data-i18n="${h.key}">${t(h.key)}</span>`, iconSize: null }),
       interactive: false,
       keyboard: false,
     }).addTo(map);
@@ -85,14 +86,25 @@ export function createMap({ route, points, onPointSelect }) {
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2],
     });
-    const m = L.marker([p.lat, p.lng], { icon, keyboard: true, title: p.title_nl, riseOnHover: false })
+    const m = L.marker([p.lat, p.lng], { icon, keyboard: true, title: field(p, 'title'), riseOnHover: false })
       .addTo(map)
       .on('click', () => onPointSelect(p));
     const el = m.getElement();
     el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', `Punt ${i + 1}: ${p.title_nl}. Vaar hierheen.`);
+    el.setAttribute('aria-label', t('punt_aria', { n: i + 1, t: field(p, 'title') }));
     markers.set(p.id, m);
   });
+  onLangChange(() => {
+    box.setAttribute('aria-label', t('kaart_aria'));
+    points.forEach((p, i) => {
+      const el = markers.get(p.id)?.getElement();
+      if (!el) return;
+      el.setAttribute('aria-label', t('punt_aria', { n: i + 1, t: field(p, 'title') }));
+      el.setAttribute('title', field(p, 'title'));
+    });
+    map.getContainer().querySelectorAll('.map-label [data-i18n]').forEach((sp) => { sp.textContent = t(sp.dataset.i18n); });
+  });
+
   const boat = L.marker(latlngs[0] || [52.0905, 5.1205], {
     icon: L.divIcon({ className: 'boat-marker', html: BOAT_SVG, iconSize: [32, 99], iconAnchor: [16, 41] }),
     keyboard: false,

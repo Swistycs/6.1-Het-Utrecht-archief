@@ -67,7 +67,7 @@ De **rode stip** is het punt dat je bewerkt; de groene stippen zijn de andere pu
 
 ![Overig](handleiding/6-overig.png)
 
-- **Geluidseffect** – het geluid dat klinkt als de boot bij dit punt aankomt (water, voetstappen, paardenhoeven, handbel of klok).
+- **Geluidseffect** – het geluid dat klinkt als de boot bij dit punt aankomt (bijvoorbeeld water, paardenhoeven, meeuwen, marktgeroezemoes, kar over de keien, stoomfluit, handbel of klok).
 - **Volgorde** – alleen nodig als twee punten dezelfde begintijd hebben.
 - **Gepubliceerd** – aangevinkt = zichtbaar in de applicatie.
 

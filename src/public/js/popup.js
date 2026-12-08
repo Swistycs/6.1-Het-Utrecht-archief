@@ -1,3 +1,4 @@
+import { t, field, onLangChange } from './i18n.js';
 const TEASER_MS = 5000;
 
 export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 }) {
@@ -15,6 +16,8 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
   const bar = document.getElementById('popup-countdown');
   const autoMs = Math.max(0, Number(autoSeconds) || 0) * 1000;
   let timer = null;
+  let current = null;
+  let shownIndex = 0;
   let autoTimer = null;
   let autoOn = true;
 
@@ -54,9 +57,10 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
   function showMedia(media, index) {
     const m = media[index];
     img.src = m.url;
-    img.alt = m.alt_nl || '';
-    caption.textContent = [m.caption_nl, m.year, m.source].filter(Boolean).join(' · ');
+    img.alt = field(m, 'alt');
+    caption.textContent = [field(m, 'caption'), m.year, m.source].filter(Boolean).join(' · ');
     [...thumbs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    shownIndex = index;
   }
 
   function renderThumbs(media) {
@@ -64,11 +68,12 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'stop-popup__thumb';
-      b.setAttribute('aria-label', `Afbeelding ${i + 1} van ${media.length}: ${m.alt_nl || ''}`);
-      const t = document.createElement('img');
-      t.src = m.url;
-      t.alt = '';
-      b.append(t);
+      b.dataset.i = String(i);
+      b.setAttribute('aria-label', t('beeld_aria', { i: i + 1, n: media.length, alt: field(m, 'alt') }));
+      const th = document.createElement('img');
+      th.src = m.url;
+      th.alt = '';
+      b.append(th);
       b.addEventListener('click', () => {
         showMedia(media, i);
         if (autoTimer) startCountdown();
@@ -80,10 +85,9 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
   function show(p, { teaser = false } = {}) {
     clearTimeout(timer);
     stopCountdown();
+    current = p;
     num.textContent = String(points.indexOf(p) + 1);
-    label.textContent = `Stop ${points.indexOf(p) + 1} van ${points.length}`;
-    title.textContent = p.title_nl;
-    text.textContent = p.text_nl;
+    renderTexts(p);
     figure.hidden = !p.media.length || teaser;
     if (p.media.length) {
       renderThumbs(p.media);
@@ -98,6 +102,21 @@ export function createStopPopup({ points, onContinue, onStay, autoSeconds = 0 })
     if (teaser) timer = setTimeout(hide, TEASER_MS);
     else startCountdown();
   }
+
+  function renderTexts(p) {
+    label.textContent = t('stop_van', { n: points.indexOf(p) + 1, m: points.length });
+    title.textContent = field(p, 'title');
+    text.textContent = field(p, 'text');
+  }
+
+  onLangChange(() => {
+    if (!current) return;
+    renderTexts(current);
+    if (current.media.length) {
+      [...thumbs.children].forEach((b, i) => b.setAttribute('aria-label', t('beeld_aria', { i: i + 1, n: current.media.length, alt: field(current.media[i], 'alt') })));
+      showMedia(current.media, shownIndex);
+    }
+  });
 
   function hide() {
     clearTimeout(timer);

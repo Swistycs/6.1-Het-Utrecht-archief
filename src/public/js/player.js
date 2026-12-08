@@ -1,3 +1,4 @@
+import { t, t as tr, onLangChange } from './i18n.js';
 function createFakeClock(duration) {
   let base = 0;
   let startedAt = null;
@@ -86,9 +87,11 @@ export async function createPlayer({ settings, onTime, onState, onEnded }) {
   function updatePlayButton() {
     const playing = !media.paused && !media.ended;
     playIcon.textContent = playing ? '❚❚' : '▶';
-    if (playText) playText.textContent = playing ? 'Pauze' : 'Varen';
+    if (playText) playText.textContent = playing ? t('pauze') : t('varen');
     onState?.(playing);
   }
+
+  onLangChange(() => updatePlayButton());
 
   function play() {
     const r = media.play();
@@ -109,7 +112,7 @@ export async function createPlayer({ settings, onTime, onState, onEnded }) {
       lastT = t;
       if (!scrubbing) range.value = String(t);
       track.style.setProperty('--progress', `${(t / duration) * 100}%`);
-      range.setAttribute('aria-valuetext', `${formatTime(t)} van ${formatTime(duration)}`);
+      range.setAttribute('aria-valuetext', tr('tijd_van', { a: formatTime(t), b: formatTime(duration) }));
       timeCur.textContent = formatTime(t);
       placeholderTime.textContent = formatTime(t);
       onTime(t);

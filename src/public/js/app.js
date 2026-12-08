@@ -1,3 +1,4 @@
+import { t, field, setLang, getLang, applyStatic, onLangChange } from './i18n.js';
 import { createPlayer } from './player.js';
 import { createMap } from './map.js';
 import { createPoints } from './points.js';
@@ -25,8 +26,12 @@ function showError(message) {
 function initDialogs(settings) {
   const intro = document.getElementById('dlg-intro');
   const colofon = document.getElementById('dlg-colofon');
-  document.getElementById('intro-text').textContent = settings.intro_nl || '';
-  document.getElementById('colofon-text').textContent = settings.colofon_nl || '';
+  const fill = () => {
+    document.getElementById('intro-text').textContent = field(settings, 'intro');
+    document.getElementById('colofon-text').textContent = field(settings, 'colofon');
+  };
+  fill();
+  onLangChange(fill);
   document.getElementById('btn-info').addEventListener('click', () => colofon.showModal());
   [intro, colofon].forEach((dlg) => dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }));
   return { intro, colofon };
@@ -79,6 +84,7 @@ async function init() {
   }
   const { settings, route, points } = content;
 
+  applyStatic();
   const dialogs = initDialogs(settings);
   registerOffline(settings, points);
 
@@ -120,8 +126,13 @@ async function init() {
   const endGrid = document.getElementById('end-grid');
   const first = points[0];
   const last = points[points.length - 1];
-  document.getElementById('end-text').textContent =
-    `Je hebt de hele vaartocht gemaakt${first && last ? `, van de ${first.title_nl} tot de ${last.title_nl}` : ''}. Tik op een stop om er nog eens naartoe te varen.`;
+  const fillEnd = () => {
+    document.getElementById('end-text').textContent = t('eind_tekst', { a: field(first, 'title'), b: field(last, 'title') });
+    endGrid.querySelectorAll('.end-card').forEach((b, i) => {
+      b.querySelector('.end-card__title').textContent = field(points[i], 'title');
+      b.setAttribute('aria-label', t('stop_aria', { n: i + 1, t: field(points[i], 'title') }));
+    });
+  };
   endGrid.replaceChildren(...points.map((p, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -140,13 +151,15 @@ async function init() {
     n.textContent = String(i + 1);
     const t = document.createElement('span');
     t.className = 'end-card__title';
-    t.textContent = p.title_nl;
+    t.textContent = field(p, 'title');
     b.append(n, t);
-    b.setAttribute('aria-label', `Stop ${i + 1}: ${p.title_nl}. Vaar hierheen.`);
+    b.setAttribute('aria-label', '');
     b.addEventListener('click', () => { endDlg.close('stop'); sailTo(p); });
     li.append(b);
     return li;
   }));
+  fillEnd();
+  onLangChange(fillEnd);
   endDlg.addEventListener('close', () => {
     if (endDlg.returnValue === 'opnieuw') {
       popup.hide();
@@ -166,6 +179,7 @@ async function init() {
     onEnded: () => {
       if (mode !== 'zelf' || inAttract || endDlg.open) return;
       popup.hide();
+      playEffect('stoomfluit');
       endDlg.returnValue = '';
       endDlg.showModal();
     },
@@ -182,7 +196,7 @@ async function init() {
   const showSound = () => {
     const on = isSoundEnabled();
     btnSound.setAttribute('aria-pressed', String(on));
-    document.getElementById('sound-label').textContent = on ? 'Geluid aan' : 'Geluid uit';
+    document.getElementById('sound-label').textContent = on ? t('geluid_aan') : t('geluid_uit');
   };
   btnSound.addEventListener('click', () => {
     setSoundEnabled(!isSoundEnabled());
@@ -192,11 +206,28 @@ async function init() {
 
   const setAuto = (on) => popup.setAuto(on);
   const autoSub = document.getElementById('start-auto-sub');
+  const fillAuto = () => { autoSub.textContent = t('auto_sub', { s: Number(settings.stop_seconds ?? 20) }); };
   if (popup.autoAvailable) {
-    autoSub.textContent = `De film speelt steeds opnieuw af en blijft bij elke stop ${Number(settings.stop_seconds ?? 20)} seconden liggen`;
+    fillAuto();
+    onLangChange(fillAuto);
   } else {
     document.querySelector('.start-choice__btn--auto').hidden = true;
   }
+
+  const btnLang = document.getElementById('btn-lang');
+  const showLang = () => {
+    document.getElementById('lang-label').textContent = t('taal_knop');
+    btnLang.setAttribute('lang', getLang() === 'nl' ? 'en' : 'nl');
+    btnLang.setAttribute('aria-label', t('taal_aria'));
+    attractLang.setAttribute('lang', getLang() === 'nl' ? 'en' : 'nl');
+    attractLang.setAttribute('aria-label', t('taal_aria'));
+  };
+  const attractLang = document.getElementById('attract-lang');
+  const toggleLang = () => setLang(getLang() === 'nl' ? 'en' : 'nl');
+  btnLang.addEventListener('click', toggleLang);
+  attractLang.addEventListener('click', toggleLang);
+  onLangChange(() => { showLang(); showSound(); });
+  showLang();
   let mode = 'zelf';
 
   function sailTo(p) {
@@ -218,6 +249,7 @@ async function init() {
   function resumeAuto() {
     [dialogs.intro, dialogs.colofon, endDlg].forEach((d) => d.open && d.close());
     setSoundEnabled(true);
+    setLang('nl');
     showSound();
     popup.hide();
     player.play();
@@ -227,7 +259,9 @@ async function init() {
     mode = 'auto';
     inAttract = false;
     unlockAudio();
+    playEffect('stoomfluit');
     attract.hidden = true;
+    attractLang.hidden = true;
     setAuto(true);
     player.setLoop(true);
     player.seek(0);
@@ -246,6 +280,7 @@ async function init() {
     player.pause();
     player.seek(STARTBEELD);
     attract.hidden = false;
+    attractLang.hidden = false;
     attract.focus();
   }
 
@@ -254,6 +289,7 @@ async function init() {
     unlockAudio();
     popup.hide();
     attract.hidden = true;
+    attractLang.hidden = true;
     player.pause();
     player.seek(0);
     dialogs.intro.showModal();
@@ -263,6 +299,7 @@ async function init() {
   attract.addEventListener('click', leaveAttract);
   dialogs.intro.addEventListener('close', () => {
     if (inAttract || mode !== 'zelf') return;
+    playEffect('stoomfluit');
     player.seek(0);
     player.play();
   });

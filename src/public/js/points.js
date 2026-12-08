@@ -1,3 +1,4 @@
+import { t as tr, field, onLangChange } from './i18n.js';
 export function activePointAt(points, t) {
   return points.find((p) => p.time_start <= t && t < p.time_end) || null;
 }
@@ -11,8 +12,11 @@ export function createPoints({ points, duration, onChange }) {
   const statusLabel = document.getElementById('status-label');
   const statusName = document.getElementById('status-name');
   const statusNum = document.getElementById('status-num');
-  document.getElementById('route-start').textContent = points[0]?.title_nl || '';
-  document.getElementById('route-end').textContent = points[points.length - 1]?.title_nl || '';
+  const renderEnds = () => {
+    document.getElementById('route-start').textContent = field(points[0], 'title');
+    document.getElementById('route-end').textContent = field(points[points.length - 1], 'title');
+  };
+  renderEnds();
   const live = document.getElementById('live');
 
   const items = points.map((p) => {
@@ -42,20 +46,24 @@ export function createPoints({ points, duration, onChange }) {
     statusNum.classList.toggle('is-current', Boolean(active));
     statusNum.hidden = !shown;
     if (active) {
-      statusLabel.textContent = `Stop ${points.indexOf(active) + 1} van ${points.length}`;
-      statusName.textContent = active.title_nl;
+      statusLabel.textContent = tr('stop_van', { n: points.indexOf(active) + 1, m: points.length });
+      statusName.textContent = field(active, 'title');
     } else if (next) {
-      statusLabel.textContent = 'Volgende stop';
-      statusName.textContent = next.title_nl;
+      statusLabel.textContent = tr('volgende');
+      statusName.textContent = field(next, 'title');
     } else {
-      statusLabel.textContent = 'Eindpunt';
-      statusName.textContent = 'Einde van de vaartocht';
+      statusLabel.textContent = tr('eindpunt');
+      statusName.textContent = tr('einde');
     }
   }
+
+  let lastT = 0;
+  onLangChange(() => { renderEnds(); statusKey = ''; renderStatus(lastT, activePointAt(points, lastT)); });
 
   return {
     layout,
     update(t) {
+      lastT = t;
       const p = activePointAt(points, t);
       items.forEach(({ p: q, tick }) => {
         tick.classList.toggle('is-done', q.time_start <= t);
@@ -65,7 +73,7 @@ export function createPoints({ points, duration, onChange }) {
       const id = p ? p.id : null;
       if (id === activeId) return;
       activeId = id;
-      if (p) live.textContent = `${p.title_nl}. ${p.text_nl}`;
+      if (p) live.textContent = `${field(p, 'title')}. ${field(p, 'text')}`;
       onChange?.(p);
     },
   };

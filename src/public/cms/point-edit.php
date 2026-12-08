@@ -164,7 +164,7 @@ $stops = array_map(
     $all = db()->query('SELECT id, title_nl, lat, lng FROM points ORDER BY time_start, sort_order')->fetchAll(),
     array_keys($all)
 );
-$sounds = ['' => 'Geen geluid', 'water' => 'Water (plons)', 'voetstappen' => 'Voetstappen', 'paard' => 'Paardenhoeven', 'bel' => 'Handbel stadsomroeper', 'klok' => 'Klok'];
+$sounds = ['' => 'Geen geluid', 'water' => 'Water (plons)', 'voetstappen' => 'Voetstappen', 'paard' => 'Paardenhoeven', 'bel' => 'Handbel stadsomroeper', 'klok' => 'Klok', 'meeuwen' => 'Meeuwen', 'markt' => 'Marktgeroezemoes', 'kar' => 'Kar over de keien', 'stoomfluit' => 'Stoomfluit'];
 
 cms_header($point ? 'Punt bewerken' : 'Nieuw punt', $user, 'points');
 ?>
